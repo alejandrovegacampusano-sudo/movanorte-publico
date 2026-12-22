@@ -183,10 +183,13 @@
   var idx = function (id) { for (var i = 0; i < scenes.length; i++) if (scenes[i].id === id) return i; return -1; };
   /* en celular, "Qué es" muestra sus dos paneles por turnos */
   var phone = window.matchMedia('(max-width:760px)'), paraTi = $('para-ti');
+  var vTabs = [].slice.call(paraTi.querySelectorAll('.v-tabs button'));
+  vTabs.forEach(function (b, i) { b.addEventListener('click', function () { if (scenes[cur] === paraTi && step !== i) setStep(i); }); });
   var stepsOf = function (i) { return scenes[i] === paraTi ? (phone.matches ? 2 : 1) : +scenes[i].dataset.steps || 1; };
   function layoutPara(k) {
     var two = phone.matches && k === 1;
     paraTi.classList.toggle('is-two', two);
+    vTabs.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === (two ? 1 : 0))); });
     paraTi.querySelector('.v-profile').inert = two;
     paraTi.querySelector('.v-comm').inert = phone.matches && !two;
   }
@@ -204,6 +207,19 @@
   pager.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (b) goScene(+b.dataset.i, 0, true);
   });
+
+  /* celular: abajo siempre se ve qué viene, y tocarlo también avanza */
+  var CUE = { 'para-ti': 'Qué es', noche: 'Así es la noche', fechas: 'Próximas fechas', muro: 'Comentarios', preguntas: 'Preguntas', cierre: 'Compra y contacto' };
+  var cue = document.createElement('button');
+  cue.type = 'button'; cue.className = 'cue';
+  cue.innerHTML = '<span></span><i aria-hidden="true"></i>';
+  document.body.appendChild(cue);
+  cue.addEventListener('click', function () { go(moveV, 1); });
+  function cueUi() {
+    var nx = scenes[cur + 1];
+    cue.hidden = !nx;
+    if (nx) cue.firstChild.textContent = cur === 0 && step === 0 ? 'Desliza hacia arriba' : 'Sigue: ' + CUE[nx.id];
+  }
 
   /* carrusel 3D de "Así es una noche" */
   var tlCtrl = document.createElement('div');
@@ -269,7 +285,14 @@
   $('fqNext').addEventListener('click', function () { if (step < fqis.length - 1) setStep(step + 1); });
   layoutFaq(0);
 
-  function lock(ms) { busy = true; lastNav = performance.now(); setTimeout(function () { busy = false; }, reduce ? 120 : ms); }
+  function lock(ms) { busy = true; lastNav = performance.now(); setTimeout(function () {
+    busy = false;
+    var q = queued; queued = null;
+    if (q && !blocked()) q[0](q[1]);
+  }, reduce ? 120 : ms); }
+  /* un gesto hecho durante la transición no se pierde: se ejecuta al terminar */
+  var queued = null;
+  function go(fn, dir) { if (busy) queued = [fn, dir]; else fn(dir); }
   function applyStep(i, k, anim) {
     var id = scenes[i].id;
     if (id === 'top') tweenHero(k, anim);
@@ -293,11 +316,13 @@
     pdots.forEach(function (d, i) { d.setAttribute('aria-current', i === cur ? 'true' : 'false'); });
     nav.classList.toggle('is-solid', cur > 0 || !mmenu.hidden);
     doc.dataset.scene = scenes[cur].id;
+    cueUi();
   }
   function setStep(k) {
     step = k;
     lock(scenes[cur].id === 'top' ? 1450 : 950);
     applyStep(cur, k, true);
+    cueUi();
   }
   function goScene(n, k, focus) {
     k = k || 0;
@@ -327,6 +352,17 @@
     if (n < 0 || n >= scenes.length) return;
     goScene(n, dir > 0 ? 0 : stepsOf(n) - 1);
   }
+  /* con el dedo: arriba y abajo cambian de pantalla, a los lados cambian la tarjeta */
+  function moveV(dir) {
+    if (cur === 0) return move(dir);
+    var n = cur + dir;
+    if (n < scenes.length) goScene(n, n === 0 ? stepsOf(0) - 1 : 0);
+  }
+  function moveH(dir) {
+    if (cur === 0) return;
+    var k = step + dir;
+    if (k >= 0 && k < stepsOf(cur)) setStep(k);
+  }
   function canScroll(el, dir) {
     if (el.scrollHeight <= el.clientHeight + 2 || getComputedStyle(el).overflowY === 'hidden') return false;
     return dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 2 : el.scrollTop > 2;
@@ -348,18 +384,28 @@
     move(dir);
   }, { passive: false });
 
-  var tx = 0, ty = 0, tTop = 0, tOn = false;
+  /* Lo que se puede desplazar se decide al apoyar el dedo. Mirar la posición al final fallaba en
+     iPhone: el rebote del borde la mueve y el cambio de pantalla nunca ocurría. */
+  var tx = 0, ty = 0, tOn = false, tAxis = '', tFwd = false, tBack = false;
   window.addEventListener('touchstart', function (e) {
     if (blocked() || e.touches.length > 1) { tOn = false; return; }
-    tOn = true; tx = e.touches[0].clientX; ty = e.touches[0].clientY; tTop = scenes[cur].scrollTop;
+    var sc = scenes[cur];
+    tOn = true; tAxis = ''; tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+    tFwd = canScroll(sc, 1); tBack = canScroll(sc, -1);
   }, { passive: true });
+  window.addEventListener('touchmove', function (e) {
+    if (!tOn) return;
+    var dx = e.touches[0].clientX - tx, dy = ty - e.touches[0].clientY;
+    if (!tAxis && Math.max(Math.abs(dx), Math.abs(dy)) > 6) tAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (tAxis && e.cancelable && (tAxis === 'x' || !(dy > 0 ? tFwd : tBack))) e.preventDefault();
+  }, { passive: false });
+  window.addEventListener('touchcancel', function () { tOn = false; }, { passive: true });
   window.addEventListener('touchend', function (e) {
     if (!tOn) return; tOn = false;
     var t = e.changedTouches[0], dx = t.clientX - tx, dy = ty - t.clientY;
-    if (Math.abs(dy) < 45 || Math.abs(dx) > Math.abs(dy)) return;
-    var dir = dy > 0 ? 1 : -1, sc = scenes[cur];
-    if (Math.abs(sc.scrollTop - tTop) > 4 || canScroll(sc, dir)) return;
-    move(dir);
+    if (tAxis === 'x') { if (Math.abs(dx) > 36) go(moveH, dx < 0 ? 1 : -1); return; }
+    if (tAxis !== 'y' || Math.abs(dy) < 36 || (dy > 0 ? tFwd : tBack)) return;
+    go(moveV, dy > 0 ? 1 : -1);
   }, { passive: true });
 
   document.addEventListener('keydown', function (e) {
@@ -507,6 +553,7 @@
   slStage.addEventListener('pointerup', function (e) {
     if (sx0 == null) return;
     var dx = e.clientX - sx0; sx0 = null;
+    if (phone.matches && dx > 0) return;   // en celular, hacia la derecha se vuelve a "Para ti"
     if (Math.abs(dx) > 40) slGo(sl + (dx < 0 ? 1 : -1));
   });
   var slider = $('vcThemes');
