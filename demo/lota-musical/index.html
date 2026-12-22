@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=8">
+<link rel="stylesheet" href="css/styles.css?v=9">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -37,7 +37,6 @@
     <a class="logo" href="#top" aria-label="Lota Musical, inicio"><img src="img/logo.png" alt="" width="42" height="42"><span>Lota Musical</span></a>
     <nav class="links" aria-label="Principal">
       <a href="#para-ti">Qué es</a>
-      <a href="#tematicas">Temáticas</a>
       <a href="#noche">La noche</a>
       <a href="#preguntas">Preguntas</a>
     </nav>
@@ -46,7 +45,6 @@
   </div>
   <div class="mmenu" id="mmenu" hidden>
     <a href="#para-ti">Qué es</a>
-    <a href="#tematicas">Temáticas</a>
     <a href="#noche">Cómo es la noche</a>
     <a href="#fechas">Próximas fechas</a>
     <a href="#preguntas">Preguntas</a>
@@ -138,55 +136,37 @@
           <li>Living Beach <span>La Serena</span></li>
         </ul>
       </div>
-      <div class="vc-says">
-        <h3 class="vc-t">Comentarios reales en Instagram</h3>
-        <ul class="vc-quotes">
-          <li>“Lejos lo mejor la lota musical 🔥‼️”</li>
-          <li>“Se viene!! 🔥💃🏼🎤”</li>
-          <li>“Me encanta ❤️”</li>
-        </ul>
-        <p class="vc-pend">[PENDIENTE] Logos de auspiciadores</p>
+      <div class="vc-themes" id="vcThemes" role="group" aria-roledescription="carrusel" aria-label="Temáticas de Lota Musical">
+        <h3 class="vc-t">Temáticas que ya hicimos cantar</h3>
+        <div class="sl-stage" id="slStage">
+          <article class="slide is-on" aria-roledescription="diapositiva" aria-label="1 de 4">
+            <h3 class="sl-t">Reguetón old school</h3>
+            <figure><img src="https://images.unsplash.com/photo-1627020730793-2ccb5cd55e99?w=640&q=80&auto=format&fit=crop" alt="Mujer bailando con los brazos en alto en una fiesta" loading="lazy"></figure>
+          </article>
+          <article class="slide" aria-roledescription="diapositiva" aria-label="2 de 4">
+            <h3 class="sl-t">Noche de despecho</h3>
+            <figure><img src="https://images.unsplash.com/photo-1607033379710-044f964ccfde?w=640&q=80&auto=format&fit=crop" alt="Micrófono en un escenario con luz cálida" loading="lazy"></figure>
+          </article>
+          <article class="slide" aria-roledescription="diapositiva" aria-label="3 de 4">
+            <h3 class="sl-t">80′, 90′ y 2000′</h3>
+            <figure><img src="https://images.unsplash.com/photo-1506998785328-81e7bb5003e4?w=640&q=80&auto=format&fit=crop" alt="Amigas bajo luces de neón rosadas" loading="lazy"></figure>
+          </article>
+          <article class="slide" aria-roledescription="diapositiva" aria-label="4 de 4">
+            <h3 class="sl-t">Sunset sonoro</h3>
+            <figure><img src="https://images.unsplash.com/photo-1495837174058-628aafc7d610?w=640&q=80&auto=format&fit=crop" alt="Siluetas de amigas bailando al atardecer" loading="lazy"></figure>
+          </article>
+        </div>
+        <div class="sl-ctrl">
+          <p class="sl-count"><b id="slNow">01</b> / 04</p>
+          <div class="sl-bar"><i id="slBar"></i></div>
+          <div class="sl-btns">
+            <button type="button" class="btn btn-icon" id="slPrev" aria-label="Temática anterior">‹</button>
+            <button type="button" class="btn btn-icon" id="slNext" aria-label="Temática siguiente">›</button>
+          </div>
+        </div>
       </div>
     </article>
     <div class="v-dots" aria-hidden="true"><i></i><i></i></div>
-  </div>
-</section>
-
-<!-- TEMATICAS: carrusel a pantalla completa -->
-<section class="slider scene" id="tematicas" data-name="Temáticas" tabindex="-1" aria-roledescription="carrusel" aria-label="Temáticas de Lota Musical">
-  <div class="sl-head wrap">
-    <h2 class="h2">Temáticas</h2>
-    <p>Cada fecha tiene su soundtrack y su dress code. Estas ya las hicimos cantar.</p>
-  </div>
-  <div class="sl-stage" id="slStage">
-    <article class="slide is-on" aria-roledescription="diapositiva" aria-label="1 de 4">
-      <h3 class="sl-t sl-back">Reguetón old school</h3>
-      <figure><img src="https://images.unsplash.com/photo-1627020730793-2ccb5cd55e99?w=1400&q=80&auto=format&fit=crop" alt="Mujer bailando con los brazos en alto en una fiesta" loading="lazy"></figure>
-      <p class="sl-t sl-front" aria-hidden="true">Reguetón old school</p>
-    </article>
-    <article class="slide" aria-roledescription="diapositiva" aria-label="2 de 4">
-      <h3 class="sl-t sl-back">Noche de despecho</h3>
-      <figure><img src="https://images.unsplash.com/photo-1607033379710-044f964ccfde?w=1400&q=80&auto=format&fit=crop" alt="Micrófono en un escenario con luz cálida" loading="lazy"></figure>
-      <p class="sl-t sl-front" aria-hidden="true">Noche de despecho</p>
-    </article>
-    <article class="slide" aria-roledescription="diapositiva" aria-label="3 de 4">
-      <h3 class="sl-t sl-back">80′, 90′ y 2000′</h3>
-      <figure><img src="https://images.unsplash.com/photo-1506998785328-81e7bb5003e4?w=1400&q=80&auto=format&fit=crop" alt="Amigas bajo luces de neón rosadas" loading="lazy"></figure>
-      <p class="sl-t sl-front" aria-hidden="true">80′, 90′ y 2000′</p>
-    </article>
-    <article class="slide" aria-roledescription="diapositiva" aria-label="4 de 4">
-      <h3 class="sl-t sl-back">Sunset sonoro</h3>
-      <figure><img src="https://images.unsplash.com/photo-1495837174058-628aafc7d610?w=1400&q=80&auto=format&fit=crop" alt="Siluetas de amigas bailando al atardecer" loading="lazy"></figure>
-      <p class="sl-t sl-front" aria-hidden="true">Sunset sonoro</p>
-    </article>
-  </div>
-  <div class="sl-ctrl wrap">
-    <p class="sl-count" aria-live="polite"><b id="slNow">01</b> / 04</p>
-    <div class="sl-bar"><i id="slBar"></i></div>
-    <div class="sl-btns">
-      <button type="button" class="btn btn-icon" id="slPrev" aria-label="Temática anterior">‹</button>
-      <button type="button" class="btn btn-icon" id="slNext" aria-label="Temática siguiente">›</button>
-    </div>
   </div>
 </section>
 
@@ -289,6 +269,7 @@
       <li><a href="https://ig.me/m/lota_musical" target="_blank" rel="noopener">Mensaje directo</a></li>
       <li><span class="pending">WhatsApp [PENDIENTE]</span></li>
       <li><span class="pending">Correo [PENDIENTE]</span></li>
+      <li><span class="pending">Logos de auspiciadores [PENDIENTE]</span></li>
     </ul>
   </div>
   <p class="credit">Fotos referenciales de Unsplash.</p>
@@ -342,6 +323,6 @@
   </div>
 </div>
 
-<script src="js/main.js?v=8" defer></script>
+<script src="js/main.js?v=9" defer></script>
 </body>
 </html>

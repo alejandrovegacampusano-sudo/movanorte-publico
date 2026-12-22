@@ -139,12 +139,11 @@
 
   /* ---------- entradas animadas de cada pantalla ---------- */
   var MAP = [
-    ['.sec .h2, .sl-head .h2', 'words'],
-    ['.sec-lead, .sl-head p, .demo-note, .sl-ctrl, .final .ctas, .foot-in > *', 'up'],
+    ['.sec .h2', 'words'],
+    ['.sec-lead, .demo-note, .final .ctas, .foot-in > *', 'up'],
     ['.rows li', 'left'],
     ['.ev', 'glass'],
     ['.faq details', 'up'],
-    ['.sl-stage', 'scale'],
     ['.final-logo', 'pop'],
     ['.mega-final', 'mask']
   ];
@@ -191,7 +190,7 @@
     paraTi.querySelector('.v-profile').inert = two;
     paraTi.querySelector('.v-comm').inert = phone.matches && !two;
   }
-  phone.addEventListener('change', function () { if (scenes[cur] === paraTi) step = 0; layoutPara(0); });
+  phone.addEventListener('change', function () { if (scenes[cur] === paraTi) step = 0; layoutPara(0); slWake(); });
   layoutPara(0);
 
   var pager = document.createElement('nav');
@@ -274,7 +273,7 @@
   function applyStep(i, k, anim) {
     var id = scenes[i].id;
     if (id === 'top') tweenHero(k, anim);
-    if (id === 'para-ti') layoutPara(k);
+    if (id === 'para-ti') { layoutPara(k); slWake(); }
     if (id === 'noche') layoutTl(k);
     if (id === 'preguntas') layoutFaq(k);
   }
@@ -284,7 +283,7 @@
       [].forEach.call(scene.querySelectorAll('[data-r]'), function (el) { el.classList.add('in'); });
     }, reduce ? 0 : 200);
     if (scene.id === 'para-ti') countUp();
-    slActive = scene.id === 'tematicas'; slT = performance.now();
+    slWake();
   }
   function reset(scene) {
     if (scenes[cur] === scene) return;
@@ -486,6 +485,11 @@
   /* ---------- carrusel de temáticas ---------- */
   var slides = [].slice.call(document.querySelectorAll('.slide')), sl = 0, slT = 0, slDur = 6000, slPaused = false, slActive = false;
   var slNow = $('slNow'), slBar = $('slBar');
+  /* avanza solo cuando el panel está a la vista (en celular, el segundo paso) */
+  function slWake() {
+    slActive = scenes[cur] === paraTi && (!phone.matches || step === 1);
+    slT = performance.now();
+  }
   function slGo(n) {
     var prev = slides[sl];
     sl = (n + slides.length) % slides.length;
@@ -505,7 +509,7 @@
     var dx = e.clientX - sx0; sx0 = null;
     if (Math.abs(dx) > 40) slGo(sl + (dx < 0 ? 1 : -1));
   });
-  var slider = document.querySelector('.slider');
+  var slider = $('vcThemes');
   slider.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') slPaused = true; });
   slider.addEventListener('pointerleave', function () { slPaused = false; slT = performance.now() - parseFloat(slBar.dataset.p || 0) * slDur; });
   function slLoop(now) {
