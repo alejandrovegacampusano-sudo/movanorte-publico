@@ -696,12 +696,13 @@ html.fp,html.fp body{height:100%;overflow:hidden;overscroll-behavior:none}
   .wl-bg::after{background:radial-gradient(70% 40% at 70% 10%,rgba(246,208,106,.4),transparent 60%),linear-gradient(0deg,rgba(29,20,16,.85) 20%,rgba(29,20,16,.15) 70%)}
 }
 
+.eq-fx{display:none}
 /* =========================================================
    CELULAR: portada liviana, gestos claros y cada pantalla completa
    arriba = pantalla siguiente · a los lados = tarjeta siguiente
    ========================================================= */
 @media (max-width:760px){
-  :root{--nav-h:64px;--cue:calc(50px + env(safe-area-inset-bottom))}
+  :root{--nav-h:64px;--hz:57%;--cue:calc(50px + env(safe-area-inset-bottom))}
   .nav{inset:8px 0 auto}
   .pager{display:none}
 
@@ -714,15 +715,29 @@ html.fp,html.fp body{height:100%;overflow:hidden;overscroll-behavior:none}
   @keyframes cue{0%,100%{transform:translateY(-3px) rotate(45deg)}50%{transform:translateY(2px) rotate(45deg)}}
   .fp .hint{display:none}
 
-  /* portada: las barras mandan, el texto va abajo y a la izquierda */
-  .eq-row{height:62%;gap:3.4vw}
-  .col{width:13.5vw}
-  .eq::before{left:5%;right:5%;top:54%}
-  .title{align-items:flex-end;justify-content:flex-start;text-align:left;padding:0 20px calc(var(--cue) + 126px);transform-origin:20% 80%}
-  .title .mega{font-size:clamp(38px,11.4vw,48px);line-height:.96}
-  .intro{justify-items:start;text-align:left;gap:14px;padding:0 20px calc(var(--cue) + 10px);background:none}
+  /* portada: columnas de vidrio que nacen del agua y se deshacen en chispas; las fotos vuelan alrededor */
+  .sky{background:radial-gradient(75% 26% at 50% var(--hz),rgba(247,148,74,.34),transparent 72%),radial-gradient(90% 40% at 50% 50%,rgba(240,96,158,.16),transparent 70%),
+    linear-gradient(to bottom,#070E13 0%,#13222B 24%,#2B414C calc(var(--hz) - .2%),#1A2A33 calc(var(--hz) + .2%),#0D161C 78%,#090F14 100%)}
+  .eq-fx{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:2}
+  .eq-row{height:var(--hz);gap:3.2vw}
+  .eq{z-index:1}
+  .title,.reveal-img,.reveal-copy,.intro{z-index:2}
+  .eq::before{left:0;right:0;top:50%;height:14%}
+  .col{width:14vw}
+  .cap{display:none}
+  .bar{border:0;border-radius:12px 12px 0 0;-webkit-box-reflect:unset;
+    background:linear-gradient(90deg,rgba(255,255,255,.3),rgba(255,255,255,.03) 12%,rgba(255,255,255,0) 70%,rgba(255,255,255,.16)),
+      linear-gradient(180deg,rgba(var(--c),.16) 0%,rgba(var(--c),.42) 40%,rgba(var(--c),.88) 88%,#FFE9C4 100%);
+    box-shadow:0 0 40px -8px rgba(var(--c),.55);
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.45) 16%,#000 46%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.45) 16%,#000 46%)}
+  .bar::after{display:none}
+  .fp .fc,.fp .fc:nth-child(3),.fp .fc:nth-child(4){display:block;width:112px;top:33%;padding-bottom:7px}
+  .fc figcaption{display:none}
+  .title{align-items:flex-end;justify-content:center;text-align:center;padding:0 20px calc(var(--cue) + 124px);transform-origin:50% 80%}
+  .title .mega{font-size:clamp(38px,11.4vw,48px);line-height:.96;background:none;color:var(--text);filter:drop-shadow(0 2px 18px rgba(9,15,20,.8))}
+  .intro{justify-items:center;text-align:center;gap:14px;padding:0 20px calc(var(--cue) + 10px);background:none}
   .lead{font-size:15px;line-height:1.4;color:var(--text);max-width:34ch}
-  .intro .ctas{flex-wrap:nowrap;justify-content:flex-start;gap:20px}
+  .intro .ctas{flex-wrap:nowrap;justify-content:center;gap:20px}
   .intro .btn{min-height:44px;font-size:14px;padding:0 18px}
   .intro .btn-ghost{padding:0;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--text);text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:5px}
   .reveal-copy{padding:0 20px calc(var(--cue) + 22px)}
@@ -772,9 +787,8 @@ html.fp,html.fp body{height:100%;overflow:hidden;overscroll-behavior:none}
   .fp .fq-items{min-height:310px}
 }
 @media (max-width:760px) and (max-height:740px){
+  :root{--hz:54%}
   .v-reel{height:clamp(104px,20svh,150px)}
-  .eq-row{height:55%}
-  .eq::before{top:47%}
   .fp .final-logo{width:84px}
   .v-profile{padding:12px 16px 14px}
   .vp-logo{width:42px;height:42px}

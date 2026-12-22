@@ -36,7 +36,46 @@
     return { el: c, bar: c.querySelector('.bar'), cap: c.querySelector('.cap'), h: 0, peak: 0, boost: 0, x: 0 };
   });
   var grow = reduce ? 1 : 0, t0 = performance.now(), maxH = 300, ptr = null, pulseT = -9, lastT = t0;
+  /* celular: la punta de cada columna se deshace en chispas y la base se refleja en el agua */
+  var fx = $('eqFx'), fxc = fx.getContext('2d'), fxOn = false, fxW = 0, fxH = 0, fxY = 0;
+  var TINT = cols.map(function (c) { return c.style.getPropertyValue('--c').trim(); });
+  var LITE = ['196,246,250', '255,200,224', '255,220,186', '255,243,200', '222,210,255'];
+  var dust = cols.map(function () {
+    return Array.apply(null, Array(120)).map(function (_, k) {
+      return { x: Math.random(), v: Math.pow(Math.random(), .55), s: .7 + Math.random() * 1.1, f: 1 + Math.random() * 3, o: Math.random() * 6.28, up: k < 26 };
+    });
+  });
+  function buildFx() {
+    fxOn = getComputedStyle(fx).display !== 'none';
+    if (!fxOn) return;
+    var d = Math.min(2, window.devicePixelRatio || 1);
+    fxW = eqEl.clientWidth; fxH = eqEl.clientHeight; fxY = eqEl.querySelector('.eq-row').clientHeight;
+    fx.width = fxW * d; fx.height = fxH * d; fxc.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function drawFx(t, sp) {
+    fxc.clearRect(0, 0, fxW, fxH);
+    bars.forEach(function (b, i) {
+      var L = b.x - b.w / 2 + (i - 2) * sp * 9 * fxW / 100, lift = sp * 8 * fxH / 100, k, y;
+      dust[i].forEach(function (p) {
+        var tw = .35 + .65 * Math.abs(Math.sin(t * p.f + p.o)), px = L + p.x * b.w, py;
+        if (p.up) {                                    // chispas que se sueltan hacia arriba
+          var q = (t * .09 * p.f + p.o) % 1;
+          px += Math.sin(t + p.o) * 5 * q; py = fxY - b.h * (.86 + q * .42); tw *= 1 - q;
+        } else py = fxY - b.h * (.12 + .9 * p.v);
+        fxc.fillStyle = 'rgba(' + LITE[i] + ',' + (tw * (p.up ? .95 : .3 + .6 * p.v)).toFixed(2) + ')';
+        fxc.fillRect(px, py - lift, p.s, p.s);
+      });
+      var len = Math.min(b.h * .95, fxH - fxY);
+      for (y = 1; y < len; y += 2) {                   // reflejo cortado por ondas
+        k = 1 - y / len;
+        var off = Math.sin(y * .16 - t * 2 + i) * (.8 + y * .022), cut = 1 + Math.sin(y * .5 + t * 1.6 + i * 2) * .04;
+        fxc.fillStyle = 'rgba(' + TINT[i] + ',' + (.6 * k * k * (.8 + .2 * Math.sin(y * .42 - t * 2.6))).toFixed(3) + ')';
+        fxc.fillRect(L + off + b.w * (1 - cut) / 2, fxY + y - lift, b.w * cut, 2);
+      }
+    });
+  }
   function build() {
+    buildFx();
     maxH = Math.max(120, eqEl.querySelector('.eq-row').clientHeight * .68);
     bars.forEach(function (b) { b.el.style.transform = ''; var r = b.el.getBoundingClientRect(); b.x = r.left + r.width / 2; b.w = r.width; });
   }
@@ -60,6 +99,7 @@
       b.el.style.transform = sp ? 'translate(' + ((i - 2) * sp * 9) + 'vw,' + (-sp * 8) + 'vh)' : '';
     });
     eqEl.style.opacity = (1 - sp * .9).toFixed(3);
+    if (fxOn) drawFx(t, sp);
   }
   var stageEl = $('stage');
   stageEl.addEventListener('pointermove', function (e) {
@@ -88,11 +128,12 @@
       var depth = 1 + (c.z + 760) / 640;                    // las cercanas se mueven más
       var fx = reduce ? 0 : Math.sin(t * .5 + i * 1.7) * .9 + px * 3 * depth;
       var fy = reduce ? 0 : Math.cos(t * .62 + i * 2.3) * 1.3 + py * 2.2 * depth;
+      if (mob && !reduce) { fx += Math.sin(t * .34 + i * 2.1) * 6; fy += Math.cos(t * .27 + i * 1.4) * 3.5; }   // vuelan más en celular
       var z = c.z + fly * 900 - (1 - intro0) * 260;
       var out = 1 + fly * 1.6;                              // se abren hacia los bordes al salir
       var op = intro0 * (1 - seg(fly, .25, .7));
       var sx = (mob ? c.x * 1.15 : c.x) * out + fx;
-      c.el.style.transform = 'translate(-50%,-50%) translate3d(' + sx.toFixed(2) + 'vw,' + (c.y * out + fy).toFixed(2) + 'vh,' + z.toFixed(0) + 'px) rotateY(' + (c.r * (1 - fly) + px * 8).toFixed(1) + 'deg)';
+      c.el.style.transform = 'translate(-50%,-50%) translate3d(' + sx.toFixed(2) + 'vw,' + ((mob && c.y > 0 ? c.y * .5 : c.y) * out + fy).toFixed(2) + 'vh,' + z.toFixed(0) + 'px) rotateY(' + (c.r * (1 - fly) + px * 8).toFixed(1) + 'deg)';
       c.el.style.opacity = op.toFixed(3);
       c.el.style.visibility = op < .01 ? 'hidden' : '';
       c.el.style.filter = z < -450 ? 'blur(' + Math.min(3, (-z - 450) / 120).toFixed(1) + 'px)' : 'none';
