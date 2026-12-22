@@ -29,90 +29,73 @@
   mmenu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mmenu.hidden) { setMenu(false); burger.focus(); } });
 
-  /* ---------- columnas de luz (canvas) ---------- */
-  var cv = $('pillars'), ctx = cv.getContext('2d');
-  var PILLARS = [
-    { x: .22, w: .085, h: .46, c: [79, 210, 224] },
-    { x: .38, w: .085, h: .62, c: [240, 96, 158] },
-    { x: .52, w: .09,  h: .8,  c: [247, 148, 74] },
-    { x: .66, w: .08,  h: .58, c: [246, 208, 106] },
-    { x: .79, w: .075, h: .46, c: [154, 123, 242] }
-  ];
-  var dots = [], W = 0, H = 0, dpr = 1, grow = reduce ? 1 : 0, t0 = performance.now();
-  function rnd(s) { var x = Math.sin(s) * 43758.5453; return x - Math.floor(x); }
+  /* ---------- ecualizador de vidrio: 5 barras simétricas que bailan y siguen el dedo ---------- */
+  var eqEl = $('eq'), cols = [].slice.call(eqEl.querySelectorAll('.col'));
+  var BASE = [.5, .74, 1, .74, .5];            // simétrico: el centro manda
+  var bars = cols.map(function (c, i) {
+    return { el: c, bar: c.querySelector('.bar'), cap: c.querySelector('.cap'), h: 0, peak: 0, boost: 0, x: 0 };
+  });
+  var grow = reduce ? 1 : 0, t0 = performance.now(), maxH = 300, ptr = null, pulseT = -9, lastT = t0;
   function build() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = cv.clientWidth; H = cv.clientHeight;
-    cv.width = W * dpr; cv.height = H * dpr;
-    dots = [];
-    var mob = W < 700, n = mob ? 420 : 950, k = 1;
-    PILLARS.forEach(function (p, i) {
-      for (var j = 0; j < n; j++) {
-        var u = rnd(k++), v = rnd(k++);
-        // más denso arriba y en el borde superior irregular
-        var vy = Math.pow(v, .7);
-        var top = .9 - .35 * Math.pow(Math.abs(u - .5) * 2, 2) + .05 * Math.sin(u * 13 + i);
-        if (vy > top) continue;
-        dots.push({ p: i, u: u - .5, v: vy, s: .8 + rnd(k++) * 1.6, ph: rnd(k++) * 6.28 });
-      }
-    });
+    maxH = Math.max(120, eqEl.querySelector('.eq-row').clientHeight * .68);
+    bars.forEach(function (b) { b.el.style.transform = ''; var r = b.el.getBoundingClientRect(); b.x = r.left + r.width / 2; b.w = r.width; });
   }
   function draw(now, sp) {
-    var hz = H * .64, t = (now - t0) / 1000;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    var spread = 1 + sp * .9, lift = sp * H * .12, fade = 1 - sp * .85;
-    PILLARS.forEach(function (p) {
-      var cx = W / 2 + (p.x - .5) * W * spread, pw = Math.max(p.w * W, 46), ph = p.h * hz * grow;
-      var c = p.c.join(',');
-      var g = ctx.createLinearGradient(0, hz - ph, 0, hz);
-      g.addColorStop(0, 'rgba(' + c + ',0)');
-      g.addColorStop(1, 'rgba(' + c + ',' + (.2 * fade) + ')');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(cx - pw / 2, hz - ph - lift, pw, ph + lift, [pw / 2, pw / 2, 0, 0]);
-      else ctx.rect(cx - pw / 2, hz - ph - lift, pw, ph + lift);
-      ctx.fill();
-      var r = ctx.createLinearGradient(0, hz, 0, hz + ph * .7);
-      r.addColorStop(0, 'rgba(' + c + ',' + (.22 * fade) + ')');
-      r.addColorStop(1, 'rgba(' + c + ',0)');
-      ctx.fillStyle = r;
-      ctx.fillRect(cx - pw / 2, hz, pw, ph * .7);
+    var t = (now - t0) / 1000, dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+    var beat = Math.exp(-((t % .54) / .12));                 // ~111 bpm
+    var pulse = Math.max(0, 1 - (t - pulseT) / .9);
+    var g = 1 - Math.pow(1 - grow, 3);
+    bars.forEach(function (b, i) {
+      var m = Math.abs(i - 2);                             // distancia al centro: pares espejo
+      var wave = reduce ? .82 : .66 + .16 * Math.sin(t * 2.1 + m * .9) + .1 * Math.sin(t * 3.7 - m * 1.6) + .12 * beat * (1 - m * .25);
+      var target = 0;
+      if (ptr) { var d = (ptr.x - b.x) / (b.w * 1.6); target = Math.exp(-d * d) * (.35 + .25 * ptr.y); }
+      b.boost += (target - b.boost) * Math.min(1, dt * 9);
+      var wpulse = pulse * Math.max(0, 1 - Math.abs((1 - pulse) * 3 - m)) * .45;  // onda desde el centro al tocar
+      var h = maxH * g * Math.min(1.2, BASE[i] * wave + b.boost + wpulse);
+      b.h = h;
+      b.peak = Math.max(h, b.peak - dt * maxH * .55);
+      b.bar.style.height = h.toFixed(1) + 'px';
+      b.cap.style.transform = 'translateY(' + (-b.peak - 12).toFixed(1) + 'px)';
+      b.el.style.transform = sp ? 'translate(' + ((i - 2) * sp * 9) + 'vw,' + (-sp * 8) + 'vh)' : '';
     });
-    for (var i = 0; i < dots.length; i++) {
-      var d = dots[i], p = PILLARS[d.p];
-      var cx = W / 2 + (p.x - .5) * W * spread, pw = Math.max(p.w * W, 46), ph = p.h * hz * grow;
-      var x = cx + d.u * pw, y = hz - d.v * ph - lift;
-      var a = Math.min(1, (.45 + .55 * (.5 + .5 * Math.sin(t * 1.4 + d.ph))) * (.45 + .75 * d.v)) * fade;
-      ctx.fillStyle = 'rgba(' + p.c.join(',') + ',' + a + ')';
-      ctx.fillRect(x, y, d.s, d.s);
-      // reflejo en el agua
-      var ry = hz + d.v * ph * .7, wob = Math.sin(t * 2 + ry * .05) * 2.5;
-      ctx.fillStyle = 'rgba(' + p.c.join(',') + ',' + a * .28 + ')';
-      ctx.fillRect(x + wob, ry, d.s * 1.6, d.s * .6);
-    }
-    ctx.fillStyle = 'rgba(240,96,158,' + .22 * fade + ')';
-    ctx.fillRect(0, hz, W, 1);
+    eqEl.style.opacity = (1 - sp * .9).toFixed(3);
   }
+  var stageEl = $('stage');
+  stageEl.addEventListener('pointermove', function (e) {
+    var r = stageEl.getBoundingClientRect();
+    ptr = { x: e.clientX, y: clamp(1 - (e.clientY - r.top) / r.height, 0, 1), px: (e.clientX - r.left) / r.width - .5, py: (e.clientY - r.top) / r.height - .5 };
+  });
+  stageEl.addEventListener('pointerleave', function () { ptr = null; });
+  stageEl.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('a,button')) return;
+    pulseT = (performance.now() - t0) / 1000;
+  });
 
   /* ---------- escena de inicio (dos estados: portada y foto) ---------- */
   var cards = [].slice.call(document.querySelectorAll('.fc')).map(function (el) {
-    return { el: el, x: +el.dataset.x, y: +el.dataset.y, z: +el.dataset.z, r: +el.dataset.r };
+    return { el: el, x: +el.dataset.x, y: +el.dataset.y, z: +el.dataset.z, r: +el.dataset.rot };
   });
   var title = document.querySelector('.title'), intro = document.querySelector('.intro');
   var rimg = document.querySelector('.reveal-img'), rimgI = rimg.querySelector('img'), rcopy = document.querySelector('.reveal-copy');
   var heroP = 0, heroTween = null;
   function paintScene(p) {
     var mob = window.innerWidth < 700;
-    var fly = seg(p, 0, .45);
+    var fly = ease(seg(p, 0, .3)), now = performance.now(), t = (now - t0) / 1000;
+    var px = ptr ? ptr.px : 0, py = ptr ? ptr.py : 0;
     cards.forEach(function (c, i) {
-      var intro0 = reduce ? 1 : ease(clamp(grow * 1.4 - i * .08, 0, 1));
-      var z = c.z + fly * 1300 - (1 - intro0) * 400;
-      var op = intro0 * (1 - seg(z, 150, 420));
-      var sx = mob ? c.x * 1.15 : c.x;
-      c.el.style.transform = 'translate(-50%,-50%) translate3d(' + sx + 'vw,' + c.y + 'vh,' + z + 'px) rotateY(' + (c.r * (1 - fly)) + 'deg)';
+      var intro0 = reduce ? 1 : ease(clamp((now - t0 - 150 - i * 90) / 650, 0, 1));
+      var depth = 1 + (c.z + 760) / 640;                    // las cercanas se mueven más
+      var fx = reduce ? 0 : Math.sin(t * .5 + i * 1.7) * .9 + px * 3 * depth;
+      var fy = reduce ? 0 : Math.cos(t * .62 + i * 2.3) * 1.3 + py * 2.2 * depth;
+      var z = c.z + fly * 900 - (1 - intro0) * 260;
+      var out = 1 + fly * 1.6;                              // se abren hacia los bordes al salir
+      var op = intro0 * (1 - seg(fly, .25, .7));
+      var sx = (mob ? c.x * 1.15 : c.x) * out + fx;
+      c.el.style.transform = 'translate(-50%,-50%) translate3d(' + sx.toFixed(2) + 'vw,' + (c.y * out + fy).toFixed(2) + 'vh,' + z.toFixed(0) + 'px) rotateY(' + (c.r * (1 - fly) + px * 8).toFixed(1) + 'deg)';
       c.el.style.opacity = op.toFixed(3);
-      c.el.style.filter = z < -350 ? 'blur(' + Math.min(4, (-z - 350) / 110).toFixed(1) + 'px)' : 'none';
+      c.el.style.visibility = op < .01 ? 'hidden' : '';
+      c.el.style.filter = z < -450 ? 'blur(' + Math.min(3, (-z - 450) / 120).toFixed(1) + 'px)' : 'none';
     });
     var tp = seg(p, 0, .3);
     title.style.transform = 'scale(' + (1 + tp * .35) + ')';
@@ -394,6 +377,10 @@
     goScene(i, 0, true);
   });
 
+  window.addEventListener('hashchange', function () {
+    var i = idx(location.hash.slice(1)); if (i >= 0 && i !== cur && !blocked()) goScene(i, 0);
+  });
+
   /* paneles de vidrio: se inclinan suave siguiendo el mouse */
   var vSpace = $('vSpace');
   if (vSpace && !reduce && window.matchMedia('(pointer:fine)').matches) {
@@ -404,19 +391,83 @@
     vSpace.addEventListener('pointerleave', function () { vSpace.style.setProperty('--mx', 0); vSpace.style.setProperty('--my', 0); });
   }
 
+
+  /* ---------- muro de comentarios (reales, de Instagram, sin nombres) ---------- */
+  var WALL = [
+    ['La mejor terapia 🙌❤️', 'Lota en la radio · ene 2026', 'P'],
+    ['Entretencion genuina.. Llena de buena energía y para conectar con otros en la misma vibra y respeto!! 😍', 'Última Lota del año · dic 2026', 'P'],
+    ['Lejos la mejor terapia gracias 💃💃💃💃', 'Lota Reguetón · nov 2025', 'P'],
+    ['Se agradece un montón que existan espacios como este… lo recomiendo 100%', 'Última Lota del año · dic 2026', 'P'],
+    ['Vayan, es la mejor medicina 🙌', 'jun 2026', 'T'],
+    ['Es que no se puede explicar la energía que se siente 🔥', 'Lota Reguetón · nov 2025', 'J'],
+    ['Hay jóvenes que preferimos panoramas así a andar en discos 👍🏼❤️', 'sep 2025', 'T'],
+    ['Ay es que no me la pierdo ❤️', 'Lota Reguetón · nov 2025', 'K'],
+    ['Se pasa genial… tanta gente linda que uno conoce, disfruta y ni amigos son.', 'Primera Lota del 2026', 'T'],
+    ['Lo mejor de Iquique 😍', 'nov 2025', 'C'],
+    ['La pasé muy bien, excelente idea.', 'oct 2025', 'P'],
+    ['Mi evento favvvvvvorito🔥', 'Lota Reguetón · oct 2025', 'M'],
+    ['Un lugar lleno de mucha buena vibra y alegría!!', 'oct 2025', 'I'],
+    ['La verdadera terapia ❤️‍🔥❤️‍🔥😍', 'abr 2026', 'A'],
+    ['Vamos por otra lota despechada', 'ene 2026', 'C'],
+    ['2026 espero no perderme ninguna ✨', 'dic 2025', 'J'],
+    ['Es que las lotas musicales son insuperables 😎🎤🎶', 'nov 2025', 'M']
+  ];
+  var wlList = $('wlList'), wlPlay = $('wlPlay'), wlPaused = reduce, wlHover = false, wlBusy = false;
+  var WG = ['240,96,158', '247,148,74', '246,208,106', '79,210,224', '154,123,242'];
+  wlList.innerHTML = WALL.map(function (c, i) {
+    return '<li class="wl-row"><span class="wl-av" style="--g:' + WG[i % 5] + '">' + esc(c[2]) + '</span>' +
+      '<span class="wl-txt"><b><i class="wl-eq" aria-hidden="true"><i></i><i></i><i></i></i>' + esc(c[0]) + '</b><small>' + esc(c[1]) + '</small></span>' +
+      '<span class="wl-ic" aria-hidden="true">♥</span></li>';
+  }).join('');
+  function wlMark() {
+    var rows = wlList.children;
+    for (var i = 0; i < rows.length; i++) rows[i].classList.toggle('is-now', i === 1);
+  }
+  function wlNext() {
+    if (wlBusy) return;
+    var first = wlList.firstElementChild, h = first.getBoundingClientRect().height;
+    if (reduce || !h) { wlList.appendChild(first); wlMark(); return; }
+    wlBusy = true;
+    [].forEach.call(wlList.children, function (r, i) { r.classList.toggle('is-now', i === 2); });
+    wlList.style.transition = 'transform .9s cubic-bezier(.22,1,.36,1)';
+    wlList.style.transform = 'translateY(' + (-h) + 'px)';
+    setTimeout(function () {
+      wlList.style.transition = 'none';
+      wlList.appendChild(first);
+      wlList.style.transform = 'none';
+      wlMark(); wlBusy = false;
+    }, 920);
+  }
+  wlMark();
+  setInterval(function () {
+    if (!wlPaused && !wlHover && !document.hidden && scenes[cur] && scenes[cur].id === 'muro') wlNext();
+  }, 2600);
+  wlList.addEventListener('click', function (e) {
+    var row = e.target.closest('.wl-row'); if (!row) return;
+    [].forEach.call(wlList.children, function (r) { r.classList.toggle('is-now', r === row); });
+  });
+  var wlPanel = wlList.closest('.wl-panel');
+  wlPanel.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') wlHover = true; });
+  wlPanel.addEventListener('pointerleave', function () { wlHover = false; wlMark(); });
+  function wlUi() {
+    wlPlay.setAttribute('aria-label', wlPaused ? 'Reanudar el muro' : 'Pausar el muro');
+    wlPanel.classList.toggle('is-paused', wlPaused); wlPlay.classList.toggle('is-paused', wlPaused);
+  }
+  wlPlay.addEventListener('click', function () { wlPaused = !wlPaused; wlUi(); });
+  wlUi();
+
   /* ---------- bucle de dibujo ---------- */
   function loop(now) {
     var heroOn = cur === 0 || scenes[0].classList.contains('is-leaving');
     if (heroOn) {
-      if (grow < 1) grow = Math.min(1, (now - t0) / 1800);
+      if (grow < 1) grow = Math.min(1, (now - t0) / 1100);
       if (heroTween) {
         var q = clamp((now - heroTween.t1) / heroTween.dur, 0, 1);
         var eq = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
         heroP = heroTween.from + (heroTween.to - heroTween.from) * eq;
         if (q >= 1) heroTween = null;
-        paintScene(heroP);
-      } else if (grow < 1) paintScene(heroP);
-      if (heroP < .99) draw(now, seg(heroP, 0, .5));
+      }
+      if (heroP < .99 || heroTween) { paintScene(heroP); draw(now, seg(heroP, 0, .5)); }
     }
     requestAnimationFrame(loop);
   }
@@ -466,12 +517,12 @@
   applyStep(cur, 0, false);
   if (cur !== 0) paintScene(0);
   enter(scenes[cur]); ui();
-  if (reduce) { grow = 1; draw(performance.now(), 0); paintScene(heroP); }
+  if (reduce) { grow = 1; build(); draw(performance.now(), 0); paintScene(heroP); }
   requestAnimationFrame(loop);
 
   /* ---------- checkout demo ---------- */
   var bg = $('sheetBg'), sheet = bg.querySelector('.sheet'), form = $('form'), pay = $('payBtn');
-  var qty = 1, ev = null, opener = null;
+  var qty = 1, ev = null, opener = null, payT = 0;
   var fname = $('fname'), fmail = $('fmail');
   function setQty(n) {
     qty = clamp(n, 1, 10);
@@ -490,6 +541,7 @@
     setTimeout(function () { fname.focus(); }, 60);
   }
   function close() {
+    clearTimeout(payT);
     bg.hidden = true; document.body.style.overflow = '';
     if (opener) opener.focus();
   }
@@ -520,7 +572,7 @@
     if (!okN) { fname.focus(); return; }
     if (!okM) { fmail.focus(); return; }
     pay.classList.add('is-loading'); pay.disabled = true;
-    setTimeout(function () {
+    payT = setTimeout(function () {
       var code = 'LOTA-' + Math.random().toString(36).slice(2, 8).toUpperCase();
       $('tName').textContent = fname.value.trim();
       $('tMeta').textContent = qty + (qty > 1 ? ' entradas' : ' entrada') + ' · ' + ev.city + ' · ' + ev.date;
