@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lota Musical · Karaoke, juego y desahogo en comunidad</title>
+<meta name="description" content="Lota Musical: una noche para cantar a todo pulmón, jugar y desahogarte con las chiquillas. Iquique y La Serena. Compra tu entrada en línea.">
+<meta name="theme-color" content="#121A20">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- Seguridad: solo se cargan recursos de este sitio, Google Fonts y Unsplash. Al conectar el pago, agregar el dominio de la pasarela. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CL">
+<meta property="og:site_name" content="Lota Musical">
+<meta property="og:title" content="Lota Musical · Me voy a terapia">
+<meta property="og:description" content="Karaoke, juego y desahogo en comunidad. Iquique y La Serena.">
+<meta property="og:url" content="https://movanorte.cl/demo/lota-musical/">
+<meta property="og:image" content="https://movanorte.cl/demo/lota-musical/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="logo" href="#top" aria-label="Lota Musical, inicio"><img src="img/logo.png" alt="" width="42" height="42"><span>Lota Musical</span></a>
+    <nav class="links" aria-label="Principal">
+      <a href="#para-ti">Qué es</a>
+      <a href="#tematicas">Temáticas</a>
+      <a href="#noche">La noche</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+    <a class="btn btn-primary btn-sm nav-cta" href="#fechas">Comprar entrada</a>
+    <button type="button" class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mmenu"><span></span><span></span></button>
+  </div>
+  <div class="mmenu" id="mmenu" hidden>
+    <a href="#para-ti">Qué es</a>
+    <a href="#tematicas">Temáticas</a>
+    <a href="#noche">Cómo es la noche</a>
+    <a href="#fechas">Próximas fechas</a>
+    <a href="#preguntas">Preguntas</a>
+    <a class="btn btn-primary" href="#fechas">Comprar entrada</a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- HERO: escena por capas que se atraviesa con el scroll -->
+<section class="depth scene" id="top" data-name="Inicio" data-steps="2" tabindex="-1">
+  <div class="stage" id="stage">
+    <div class="layer sky" aria-hidden="true"></div>
+    <canvas class="layer pillars" id="pillars" aria-hidden="true"></canvas>
+    <div class="layer cards" id="cards" aria-hidden="true">
+      <figure class="fc glass" data-x="-36" data-y="-20" data-z="-520" data-r="14"><img src="https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=600&q=75&auto=format&fit=crop" alt=""><figcaption>Reguetón old school</figcaption></figure>
+      <figure class="fc glass" data-x="34" data-y="-24" data-z="-260" data-r="-12"><img src="https://images.unsplash.com/photo-1591243315780-978fd00ff9db?w=600&q=75&auto=format&fit=crop" alt=""><figcaption>Brindis con las chiquillas</figcaption></figure>
+      <figure class="fc glass" data-x="-30" data-y="22" data-z="-120" data-r="10"><img src="https://images.unsplash.com/photo-1730724619755-9a39555ed002?w=600&q=75&auto=format&fit=crop" alt=""><figcaption>Canta el bar entero</figcaption></figure>
+      <figure class="fc glass" data-x="36" data-y="20" data-z="-420" data-r="-16"><img src="https://images.unsplash.com/photo-1699871404110-e085aaa562e6?w=600&q=75&auto=format&fit=crop" alt=""><figcaption>Noche de despecho</figcaption></figure>
+      <figure class="fc glass" data-x="8" data-y="-36" data-z="-760" data-r="6"><img src="https://images.unsplash.com/photo-1506998785328-81e7bb5003e4?w=600&q=75&auto=format&fit=crop" alt=""><figcaption>80′, 90′ y 2000′</figcaption></figure>
+    </div>
+    <div class="layer title"><h1 class="mega"><span>Me voy</span><span>a terapia.</span></h1></div>
+    <div class="layer reveal-img"><img src="https://images.unsplash.com/photo-1774646060114-2b55a07c3b2f?w=2000&q=80&auto=format&fit=crop" alt="Mujer cantando con micrófono en un bar"></div>
+    <div class="layer reveal-copy">
+      <p>Cantar a todo pulmón.<br>Reírte con las chiquillas.<br>Salir más liviana.</p>
+    </div>
+    <div class="layer intro">
+      <p class="lead">Karaoke, juego y desahogo en comunidad. En Iquique y La Serena.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="#fechas">Ver próximas fechas</a>
+        <a class="btn btn-ghost" href="#para-ti">¿Qué es una Lota?</a>
+      </div>
+      <p class="hint" aria-hidden="true">Desliza</p>
+    </div>
+  </div>
+</section>
+
+<!-- QUE ES + PARA QUIEN: paneles de vidrio flotando -->
+<section class="scene vision" id="para-ti" data-name="Qué es" tabindex="-1">
+  <div class="v-bg" aria-hidden="true"><img src="https://images.unsplash.com/photo-1760598742492-7ad941e658e5?w=1800&q=70&auto=format&fit=crop" alt="" loading="lazy"></div>
+  <h2 class="sr">Qué es Lota Musical y para quién es</h2>
+  <div class="v-space" id="vSpace">
+    <article class="v-panel v-profile glass">
+      <header class="vp-head">
+        <img class="vp-logo" src="img/logo.png" alt="" width="52" height="52">
+        <div><b>Lota Musical</b><span>@lota_musical</span></div>
+      </header>
+      <ul class="vp-stats">
+        <li><b>7.228</b><span>seguidores</span></li>
+        <li><b>4</b><span>locales</span></li>
+        <li><b>2</b><span>ciudades</span></li>
+      </ul>
+      <p class="vp-bio">Karaoke, juego y desahogo en comunidad.</p>
+      <p class="vp-label">Es para ti si quieres…</p>
+      <ul class="vp-chips">
+        <li>Desahogarte</li>
+        <li>Clásicos 80 · 90 · 2000</li>
+        <li>Salir con las chiquillas</li>
+        <li>Invitar a tu mamá</li>
+        <li>Recargar energía</li>
+      </ul>
+    </article>
+    <article class="v-panel v-reel">
+      <img src="https://images.unsplash.com/photo-1560297035-0ed84c4175f6?w=900&q=78&auto=format&fit=crop" alt="Mujer cantando con micrófono bajo luces rosadas" loading="lazy">
+      <div class="vr-copy">
+        <p>La sala entera canta contigo.</p>
+        <ul class="vr-actions">
+          <li>Sin juicio</li>
+          <li>Micrófono abierto</li>
+          <li>Premios</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- TEMATICAS: carrusel a pantalla completa -->
+<section class="slider scene" id="tematicas" data-name="Temáticas" tabindex="-1" aria-roledescription="carrusel" aria-label="Temáticas de Lota Musical">
+  <div class="sl-head wrap">
+    <h2 class="h2">Temáticas</h2>
+    <p>Cada fecha tiene su soundtrack y su dress code. Estas ya las hicimos cantar.</p>
+  </div>
+  <div class="sl-stage" id="slStage">
+    <article class="slide is-on" aria-roledescription="diapositiva" aria-label="1 de 4">
+      <h3 class="sl-t sl-back">Reguetón old school</h3>
+      <figure><img src="https://images.unsplash.com/photo-1627020730793-2ccb5cd55e99?w=1400&q=80&auto=format&fit=crop" alt="Mujer bailando con los brazos en alto en una fiesta" loading="lazy"></figure>
+      <p class="sl-t sl-front" aria-hidden="true">Reguetón old school</p>
+    </article>
+    <article class="slide" aria-roledescription="diapositiva" aria-label="2 de 4">
+      <h3 class="sl-t sl-back">Noche de despecho</h3>
+      <figure><img src="https://images.unsplash.com/photo-1607033379710-044f964ccfde?w=1400&q=80&auto=format&fit=crop" alt="Micrófono en un escenario con luz cálida" loading="lazy"></figure>
+      <p class="sl-t sl-front" aria-hidden="true">Noche de despecho</p>
+    </article>
+    <article class="slide" aria-roledescription="diapositiva" aria-label="3 de 4">
+      <h3 class="sl-t sl-back">80′, 90′ y 2000′</h3>
+      <figure><img src="https://images.unsplash.com/photo-1506998785328-81e7bb5003e4?w=1400&q=80&auto=format&fit=crop" alt="Amigas bajo luces de neón rosadas" loading="lazy"></figure>
+      <p class="sl-t sl-front" aria-hidden="true">80′, 90′ y 2000′</p>
+    </article>
+    <article class="slide" aria-roledescription="diapositiva" aria-label="4 de 4">
+      <h3 class="sl-t sl-back">Sunset sonoro</h3>
+      <figure><img src="https://images.unsplash.com/photo-1495837174058-628aafc7d610?w=1400&q=80&auto=format&fit=crop" alt="Siluetas de amigas bailando al atardecer" loading="lazy"></figure>
+      <p class="sl-t sl-front" aria-hidden="true">Sunset sonoro</p>
+    </article>
+  </div>
+  <div class="sl-ctrl wrap">
+    <p class="sl-count" aria-live="polite"><b id="slNow">01</b> / 04</p>
+    <div class="sl-bar"><i id="slBar"></i></div>
+    <div class="sl-btns">
+      <button type="button" class="btn btn-icon" id="slPrev" aria-label="Temática anterior">‹</button>
+      <button type="button" class="btn btn-icon" id="slNext" aria-label="Temática siguiente">›</button>
+    </div>
+  </div>
+</section>
+
+<!-- LA NOCHE: pasos con línea que se enciende -->
+<section class="sec scene" id="noche" data-name="La noche" data-steps="4" tabindex="-1">
+  <div class="wrap">
+    <h2 class="h2">Así es una noche de Lota</h2>
+    <div class="timeline" id="timeline">
+      <div class="tl-line" aria-hidden="true"><i id="tlFill"></i></div>
+      <ol>
+        <li class="tl">
+          <figure><img src="https://images.unsplash.com/photo-1765991735985-1816c5b1b055?w=900&q=78&auto=format&fit=crop" alt="Tres amigas conversando en un bar" loading="lazy"></figure>
+          <div><h3>Llegas con tu gente</h3><p>Mesa con las amigas, tu mamá o tu hermana. Pides algo rico y se apagan las luces.</p></div>
+        </li>
+        <li class="tl">
+          <figure><img src="https://images.unsplash.com/photo-1672431932660-27fb597b0010?w=900&q=78&auto=format&fit=crop" alt="Mujer cantando con micrófono bajo luces rosadas" loading="lazy"></figure>
+          <div><h3>Canta el bar entero</h3><p>Suena el tema, alguien toma el micrófono y la sala completa hace el coro.</p></div>
+        </li>
+        <li class="tl">
+          <figure><img src="https://images.unsplash.com/photo-1765991736034-47e06484842a?w=900&q=78&auto=format&fit=crop" alt="Amigas riendo juntas en una mesa" loading="lazy"></figure>
+          <div><h3>Juegos y premios</h3><p>Dinámicas entre canción y canción, y premio al mejor look en las fechas temáticas.</p></div>
+        </li>
+        <li class="tl">
+          <figure><img src="https://images.unsplash.com/photo-1522863602463-afebb8886ab2?w=900&q=78&auto=format&fit=crop" alt="Mujer cantando con los ojos cerrados" loading="lazy"></figure>
+          <div><h3>Te vas liviana</h3><p>Cantaste, gritaste, te reíste. Eso es la terapia.</p></div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- FECHAS -->
+<section class="sec sec-fechas scene" id="fechas" data-name="Fechas" tabindex="-1">
+  <div class="wrap">
+    <h2 class="h2">Próximas fechas</h2>
+    <p class="sec-lead">Elige tu ciudad, paga en línea y recibe tu entrada con código QR en el correo.</p>
+    <p class="demo-note">Demostración: fechas, lugares y precios pendientes. El pago aún no está conectado.</p>
+    <div class="events" id="events"></div>
+  </div>
+</section>
+
+<!-- COMUNIDAD -->
+<section class="sec scene" id="comunidad" data-name="Comunidad" tabindex="-1">
+  <div class="wrap trust">
+    <div>
+      <p class="fact"><b>7.228</b><span>personas siguen la Lota en Instagram</span></p>
+      <h3 class="h3">Dónde ya hemos cantado</h3>
+      <ul class="venues">
+        <li>Pub La Crew <span>Iquique</span></li>
+        <li>La Casa del Mojito <span>Iquique</span></li>
+        <li>La Isla <span>Iquique</span></li>
+        <li>Living Beach <span>La Serena</span></li>
+      </ul>
+    </div>
+    <div class="quotes">
+      <p class="q-label">Comentarios reales en nuestro Instagram</p>
+      <blockquote>“Necesito una de las mismas para finalizar el año 🩷”</blockquote>
+      <blockquote>“Se viene!! 🔥💃🏼🎤”</blockquote>
+      <blockquote>“Me encanta ❤️”</blockquote>
+      <p class="pending">[PENDIENTE] Testimonios con nombre y logos de auspiciadores.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ: una pregunta a la vez, con tipografía animada sobre una cantante difuminada -->
+<section class="scene faq2" id="preguntas" data-name="Preguntas" data-steps="6" tabindex="-1">
+  <div class="fq-photo" aria-hidden="true">
+    <img src="https://images.unsplash.com/photo-1522863602463-afebb8886ab2?w=1400&q=72&auto=format&fit=crop" alt="" loading="lazy">
+    <span class="fq-marks"><b>?</b><b>?</b><b>?</b><b>?</b><b>?</b></span>
+  </div>
+  <div class="fq-main">
+    <h2 class="fq-title">Preguntas frecuentes</h2>
+    <ol class="fq-items" id="fqItems">
+      <li class="fqi"><h3 class="fq-say">¿Hay que comprar la entrada <em>antes</em>?</h3><p class="fq-ans">Sí. Los cupos son limitados y muchas fechas se agotan. Compra en esta página y te llega la entrada con código QR al correo.</p></li>
+      <li class="fqi"><h3 class="fq-say">¿Cuánto vale la <em>entrada</em>?</h3><p class="fq-ans">Depende de la fecha y la ciudad: el valor está en cada fecha de <a href="#fechas">Próximas fechas</a>. [PENDIENTE: valores reales]</p></li>
+      <li class="fqi"><h3 class="fq-say">¿<em>Dónde</em> es y a qué hora?</h3><p class="fq-ans">En bares y pubs de Iquique y La Serena, normalmente desde las 19:00 o 20:30 horas. El lugar exacto está en cada fecha.</p></li>
+      <li class="fqi"><h3 class="fq-say">¿Tengo que saber <em>cantar</em>?</h3><p class="fq-ans">Para nada. Se canta en grupo y el micrófono es opcional.</p></li>
+      <li class="fqi"><h3 class="fq-say">¿Hay que ir <em>disfrazada</em>?</h3><p class="fq-ans">Solo en las fechas temáticas, y es opcional. Cuando hay premio al mejor look, lo avisamos.</p></li>
+      <li class="fqi"><h3 class="fq-say">¿Puedo ir <em>sola</em>?</h3><p class="fq-ans">Claro. La mitad de la gracia es conocer a la tribu.</p></li>
+    </ol>
+    <div class="fq-nav" id="fqNav" hidden>
+      <button type="button" class="btn btn-icon" id="fqPrev" aria-label="Pregunta anterior">‹</button>
+      <span class="fq-count" id="fqCount" aria-live="polite"></span>
+      <button type="button" class="btn btn-icon" id="fqNext" aria-label="Pregunta siguiente">›</button>
+      <span class="fq-dots" id="fqDots"></span>
+    </div>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section class="final scene" id="cierre" data-name="Cierre" tabindex="-1">
+  <div class="wrap final-in">
+    <img class="final-logo" src="img/logo.png" alt="Logo Lota Musical by OMfire" width="150" height="150" loading="lazy">
+    <h2 class="mega mega-final">¿Te vienes a terapia?</h2>
+    <div class="ctas">
+      <a class="btn btn-primary" href="#fechas">Comprar entrada</a>
+      <a class="btn btn-ghost" href="https://ig.me/m/lota_musical" target="_blank" rel="noopener">Escribir por Instagram</a>
+    </div>
+  </div>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <img class="foot-img" src="img/logo.png" alt="Logo Lota Musical by OMfire" width="110" height="110" loading="lazy">
+      <p class="foot-logo">Lota Musical</p>
+      <p>El juego como medicina, comunidad y goce. By OMfire.</p>
+    </div>
+    <ul class="foot-links">
+      <li><a href="https://www.instagram.com/lota_musical/" target="_blank" rel="noopener">Instagram @lota_musical</a></li>
+      <li><a href="https://ig.me/m/lota_musical" target="_blank" rel="noopener">Mensaje directo</a></li>
+      <li><span class="pending">WhatsApp [PENDIENTE]</span></li>
+      <li><span class="pending">Correo [PENDIENTE]</span></li>
+    </ul>
+  </div>
+  <p class="credit">Fotos referenciales de Unsplash.</p>
+  <p class="mv">Desarrollado por <a href="https://movanorte.cl" target="_blank" rel="noopener">Movanorte</a></p>
+</footer>
+</section>
+</main>
+
+
+
+<!-- CHECKOUT (demo) -->
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <button type="button" class="x" id="closeBtn" aria-label="Cerrar">×</button>
+    <div id="step1">
+      <h3 id="sheetTitle" class="sheet-t">Tu entrada</h3>
+      <p class="sheet-sub" id="sheetSub"></p>
+      <div class="qty">
+        <span>Cantidad</span>
+        <div class="qty-c">
+          <button type="button" class="btn btn-icon" id="minus" aria-label="Quitar una entrada">−</button>
+          <output id="qty" aria-live="polite">1</output>
+          <button type="button" class="btn btn-icon" id="plus" aria-label="Agregar una entrada">+</button>
+        </div>
+      </div>
+      <form id="form" novalidate>
+        <label for="fname">Nombre</label>
+        <input id="fname" required autocomplete="name" placeholder="Como aparecerá en la entrada">
+        <p class="err" id="errName" hidden>Escribe tu nombre para la entrada.</p>
+        <label for="fmail">Correo</label>
+        <input id="fmail" type="email" required autocomplete="email" placeholder="Aquí te llega la entrada">
+        <p class="err" id="errMail" hidden>Revisa el correo: falta la @ o el dominio.</p>
+        <label for="fphone">WhatsApp <span class="opt">(opcional)</span></label>
+        <input id="fphone" type="tel" autocomplete="tel" placeholder="+56 9 1234 5678">
+        <div class="total"><span>Total</span><b id="total"></b></div>
+        <button class="btn btn-primary btn-block" type="submit" id="payBtn"><span class="lbl">Pagar entrada</span><span class="spin" aria-hidden="true"></span></button>
+        <p class="note">Demostración: no se cobra ni se guarda ningún dato.</p>
+      </form>
+    </div>
+    <div id="step2" hidden>
+      <div class="ticket">
+        <p class="t-ok">Entrada confirmada</p>
+        <h4 id="tName"></h4>
+        <p class="t-meta" id="tMeta"></p>
+        <div class="qr"><canvas id="qr" width="29" height="29" aria-label="Código QR de ejemplo"></canvas></div>
+        <p class="code" id="tCode"></p>
+        <p class="note">Te enviamos esta entrada a tu correo. Muestra el QR en la puerta.</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-block" id="doneBtn">Listo</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js" defer></script>
+</body>
+</html>
