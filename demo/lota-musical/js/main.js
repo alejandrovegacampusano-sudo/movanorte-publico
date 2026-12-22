@@ -140,11 +140,9 @@
   /* ---------- entradas animadas de cada pantalla ---------- */
   var MAP = [
     ['.sec .h2, .sl-head .h2', 'words'],
-    ['.sec-lead, .sl-head p, .demo-note, .q-label, .h3, .quotes .pending, .sl-ctrl, .final .ctas, .foot-in > *', 'up'],
-    ['.rows li, .venues li', 'left'],
+    ['.sec-lead, .sl-head p, .demo-note, .sl-ctrl, .final .ctas, .foot-in > *', 'up'],
+    ['.rows li', 'left'],
     ['.ev', 'glass'],
-    ['.fact', 'up'],
-    ['blockquote', 'right'],
     ['.faq details', 'up'],
     ['.sl-stage', 'scale'],
     ['.final-logo', 'pop'],
@@ -166,7 +164,7 @@
     });
     doc.classList.add('rv');
   }
-  var fact = document.querySelector('.fact b'), factEnd = parseInt(fact.textContent.replace(/\D/g, ''), 10);
+  var fact = document.querySelector('.vp-stats b'), factEnd = parseInt(fact.textContent.replace(/\D/g, ''), 10);
   function countUp() {
     if (reduce) return;
     var t1 = performance.now() + 300;
@@ -184,7 +182,17 @@
   var tls = [].slice.call(document.querySelectorAll('.tl')), tlFill = $('tlFill');
   var cur = 0, step = 0, busy = false, lastNav = 0, lastW = 0, lastNative = 0;
   var idx = function (id) { for (var i = 0; i < scenes.length; i++) if (scenes[i].id === id) return i; return -1; };
-  var stepsOf = function (i) { return +scenes[i].dataset.steps || 1; };
+  /* en celular, "Qué es" muestra sus dos paneles por turnos */
+  var phone = window.matchMedia('(max-width:760px)'), paraTi = $('para-ti');
+  var stepsOf = function (i) { return scenes[i] === paraTi ? (phone.matches ? 2 : 1) : +scenes[i].dataset.steps || 1; };
+  function layoutPara(k) {
+    var two = phone.matches && k === 1;
+    paraTi.classList.toggle('is-two', two);
+    paraTi.querySelector('.v-profile').inert = two;
+    paraTi.querySelector('.v-comm').inert = phone.matches && !two;
+  }
+  phone.addEventListener('change', function () { if (scenes[cur] === paraTi) step = 0; layoutPara(0); });
+  layoutPara(0);
 
   var pager = document.createElement('nav');
   pager.className = 'pager';
@@ -266,6 +274,7 @@
   function applyStep(i, k, anim) {
     var id = scenes[i].id;
     if (id === 'top') tweenHero(k, anim);
+    if (id === 'para-ti') layoutPara(k);
     if (id === 'noche') layoutTl(k);
     if (id === 'preguntas') layoutFaq(k);
   }
@@ -274,7 +283,7 @@
       if (scenes[cur] !== scene) return;
       [].forEach.call(scene.querySelectorAll('[data-r]'), function (el) { el.classList.add('in'); });
     }, reduce ? 0 : 200);
-    if (scene.id === 'comunidad') countUp();
+    if (scene.id === 'para-ti') countUp();
     slActive = scene.id === 'tematicas'; slT = performance.now();
   }
   function reset(scene) {
